@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kanban Pro - Gerenciamento de Tarefas</title>
+  <meta name="description" content="Sistema de Gerenciamento de Tarefas no estilo Kanban em HTML, CSS e JS puro.">
+  
+  <!-- Fonte Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Arquivos de Estilo (CSS) -->
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/kanban.css">
+  <link rel="stylesheet" href="css/modal.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/notifications.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Cabeçalho Principal -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="brand">
+          <div class="brand-icon">📋</div>
+          <h1>Kanban<span>Flow</span></h1>
+        </div>
+        
+        <!-- Seletor de Kanban -->
+        <div class="kanban-selector-wrapper">
+          <select id="kanbanSelect" class="kanban-select" title="Selecione o Kanban">
+            <!-- Opções carregadas dinamicamente via JS -->
+          </select>
+          <button id="btnNewKanban" class="btn btn-secondary btn-icon" title="Criar Novo Kanban">
+            <span>+ Novo Projeto</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navegação Central de Telas -->
+      <nav class="app-nav">
+        <button id="tabKanban" class="nav-tab active">
+          <span class="tab-icon">📌</span> Quadro Kanban
+        </button>
+        <button id="tabDashboard" class="nav-tab">
+          <span class="tab-icon">📊</span> Dashboard Analítico
+        </button>
+      </nav>
+
+      <!-- Ações do Cabeçalho e Notificações -->
+      <div class="header-right">
+        <!-- Sino de Notificações -->
+        <div class="notification-wrapper">
+          <button id="btnNotifications" class="btn-notification" title="Tarefas Atrasadas">
+            <span class="bell-icon">🔔</span>
+            <span id="notificationBadge" class="notification-badge hidden">0</span>
+          </button>
+          
+          <!-- Dropdown de Notificações -->
+          <div id="notificationDropdown" class="notification-dropdown hidden">
+            <div class="dropdown-header">
+              <h3>Tarefas Atrasadas</h3>
+              <span id="notificationCountText" class="badge-sub">0 pendentes</span>
+            </div>
+            <div id="notificationList" class="notification-list">
+              <!-- Itens inseridos dinamicamente -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Botão Adicionar Tarefa -->
+        <button id="btnNewTask" class="btn btn-primary">
+          <span>+ Nova Tarefa</span>
+        </button>
+
+        <!-- Botões Backup JSON -->
+        <div class="json-actions">
+          <button id="btnExportJson" class="btn btn-icon btn-dark" title="Exportar dados para JSON">
+            <span>💾 Exportar JSON</span>
+          </button>
+          <label for="inputImportJson" class="btn btn-icon btn-dark" title="Importar dados de JSON">
+            <span>📂 Importar JSON</span>
+          </label>
+          <input type="file" id="inputImportJson" accept=".json" style="display: none;">
+        </div>
+      </div>
+    </header>
+
+    <!-- Sub-cabeçalho / Barra de Ferramentas do Kanban Atual -->
+    <div id="kanbanToolbar" class="kanban-toolbar">
+      <div class="toolbar-info">
+        <span id="currentKanbanIcon" class="kanban-badge-icon">📁</span>
+        <h2 id="currentKanbanTitle">Projeto Principal</h2>
+        <span id="taskStatsSummary" class="stats-pill">0 Tarefas</span>
+      </div>
+      <div class="toolbar-actions">
+        <button id="btnAddColumn" class="btn btn-secondary btn-sm">
+          <span>+ Nova Coluna</span>
+        </button>
+        <button id="btnEditKanban" class="btn btn-secondary btn-sm" title="Editar este Kanban">
+          <span>✏️ Editar Kanban</span>
+        </button>
+        <button id="btnDeleteKanban" class="btn btn-danger-soft btn-sm" title="Excluir este Kanban">
+          <span>🗑️ Excluir Kanban</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Conteúdo Principal (Troca entre Kanban e Dashboard) -->
+    <main class="main-content">
+      <!-- VISÃO 1: QUADRO KANBAN -->
+      <section id="kanbanView" class="view-section active">
+        <div id="boardColumnsContainer" class="board-columns">
+          <!-- Colunas e cards renderizados dinamicamente via JS -->
+        </div>
+      </section>
+
+      <!-- VISÃO 2: DASHBOARD ANALÍTICO -->
+      <section id="dashboardView" class="view-section hidden">
+        <div class="dashboard-container">
+          <div class="dashboard-header">
+            <h2>Métricas e Desempenho do Kanban</h2>
+            <p>Análise detalhada de prazos, distribuição de colunas e histórico de entregas.</p>
+          </div>
+
+          <!-- Cards de Métricas Rápidas -->
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-icon blue">📝</div>
+              <div class="metric-info">
+                <span class="metric-label">Total de Tarefas</span>
+                <span id="metricTotalTasks" class="metric-value">0</span>
+              </div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-icon green">✅</div>
+              <div class="metric-info">
+                <span class="metric-label">Concluídas no Prazo</span>
+                <span id="metricOnTimeTasks" class="metric-value">0</span>
+              </div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-icon red">⏰</div>
+              <div class="metric-info">
+                <span class="metric-label">Atrasadas (Pendentes + Feitas)</span>
+                <span id="metricOverdueTasks" class="metric-value">0</span>
+              </div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-icon purple">🎯</div>
+              <div class="metric-info">
+                <span class="metric-label">Taxa de Eficiência</span>
+                <span id="metricEfficiencyRate" class="metric-value">0%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Gráficos Desenhados em Canvas Puro -->
+          <div class="charts-grid">
+            <div class="chart-box">
+              <div class="chart-header">
+                <h3>Distribuição por Status</h3>
+                <span class="chart-subtitle">Tarefas por coluna do quadro</span>
+              </div>
+              <div class="canvas-wrapper">
+                <canvas id="chartStatusDonut"></canvas>
+              </div>
+            </div>
+
+            <div class="chart-box">
+              <div class="chart-header">
+                <h3>Desempenho de Prazos</h3>
+                <span class="chart-subtitle">Concluídas no prazo vs. Atrasadas</span>
+              </div>
+              <div class="canvas-wrapper">
+                <canvas id="chartDeadlineBars"></canvas>
+              </div>
+            </div>
+
+            <div class="chart-box full-width">
+              <div class="chart-header">
+                <h3>Evolução de Conclusões ao Longo do Tempo</h3>
+                <span class="chart-subtitle">Histórico de tarefas concluídas recentemente</span>
+              </div>
+              <div class="canvas-wrapper">
+                <canvas id="chartEvolutionLine"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: NOVA / EDITAR TAREFA -->
+  <div id="taskModal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="taskModalTitle">Nova Tarefa</h3>
+        <button class="btn-close-modal" data-close="taskModal">&times;</button>
+      </div>
+      <form id="taskForm" class="modal-body">
+        <input type="hidden" id="taskId">
+        
+        <div class="form-group">
+          <label for="taskTitle">Título da Tarefa *</label>
+          <input type="text" id="taskTitle" required placeholder="Ex: Criar tela de login" maxlength="80">
+        </div>
+
+        <div class="form-group">
+          <label for="taskDescription">Descrição</label>
+          <textarea id="taskDescription" rows="3" placeholder="Detalhes e observações sobre a tarefa..."></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="taskDueDate">Data e Hora de Vencimento *</label>
+            <input type="datetime-local" id="taskDueDate" required>
+          </div>
+
+          <div class="form-group">
+            <label for="taskColumnSelect">Quadro / Coluna</label>
+            <select id="taskColumnSelect" required>
+              <!-- Opções carregadas via JS -->
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="taskModal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Tarefa</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CRIAÇÃO / EDIÇÃO DE KANBAN -->
+  <div id="kanbanModal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="kanbanModalTitle">Novo Projetos / Kanban</h3>
+        <button class="btn-close-modal" data-close="kanbanModal">&times;</button>
+      </div>
+      <form id="kanbanForm" class="modal-body">
+        <input type="hidden" id="kanbanId">
+        
+        <div class="form-group">
+          <label for="kanbanName">Nome do Kanban *</label>
+          <input type="text" id="kanbanName" required placeholder="Ex: Roadmap de Produto 2026" maxlength="50">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="kanbanIcon">Ícone Visual</label>
+            <select id="kanbanIcon">
+              <option value="🚀">🚀 Foguete</option>
+              <option value="💻">💻 Desenvolvimento</option>
+              <option value="🎨">🎨 Design</option>
+              <option value="📊">📊 Negócios</option>
+              <option value="📚">📚 Estudos</option>
+              <option value="🏠">🏠 Pessoal</option>
+              <option value="⚡">⚡ Urgente</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="kanbanColor">Cor de Destaque</label>
+            <input type="color" id="kanbanColor" value="#6366f1">
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="kanbanModal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Kanban</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: NOVA / EDITAR COLUNA CUSTOMIZADA -->
+  <div id="columnModal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="columnModalTitle">Nova Coluna Customizada</h3>
+        <button class="btn-close-modal" data-close="columnModal">&times;</button>
+      </div>
+      <form id="columnForm" class="modal-body">
+        <input type="hidden" id="columnId">
+
+        <div class="form-group">
+          <label for="columnTitle">Nome da Coluna *</label>
+          <input type="text" id="columnTitle" required placeholder="Ex: Em Revisão, Homologação, Bloqueado..." maxlength="40">
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="columnModal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Coluna</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL DE CONFIRMAÇÃO DE EXCLUSÃO -->
+  <div id="confirmModal" class="modal-overlay hidden">
+    <div class="modal-card modal-confirm">
+      <div class="modal-header">
+        <h3 id="confirmTitle">Confirmar Ação</h3>
+        <button class="btn-close-modal" data-close="confirmModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage">Tem certeza que deseja prosseguir?</p>
+      </div>
+      <div class="modal-footer">
+        <button id="btnConfirmCancel" class="btn btn-secondary">Cancelar</button>
+        <button id="btnConfirmOk" class="btn btn-danger">Excluir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts JavaScript (Módulos) -->
+  <script src="js/storage.js"></script>
+  <script src="js/kanban.js"></script>
+  <script src="js/columns.js"></script>
+  <script src="js/tasks.js"></script>
+  <script src="js/dragdrop.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/notifications.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

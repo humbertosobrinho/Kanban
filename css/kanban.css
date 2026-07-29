@@ -1,0 +1,308 @@
+/* css/kanban.css - Estilos das colunas, cards de tarefas e drag & drop */
+
+.board-columns {
+  display: flex;
+  gap: 1.2rem;
+  padding: 1.5rem;
+  overflow-x: auto;
+  flex: 1;
+  align-items: flex-start;
+  min-height: calc(100vh - 130px);
+}
+
+.board-columns::-webkit-scrollbar {
+  height: 8px;
+}
+
+.board-columns::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.4);
+}
+
+.board-columns::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 4px;
+}
+
+/* Coluna de Quadro */
+.column-card {
+  background-color: rgba(30, 41, 59, 0.7);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  width: 320px;
+  min-width: 320px;
+  max-width: 320px;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 170px);
+  box-shadow: var(--shadow-md);
+  transition: border-color var(--transition-fast);
+}
+
+.column-card.drag-over {
+  border-color: var(--primary);
+  background-color: rgba(99, 102, 241, 0.08);
+  box-shadow: var(--shadow-glow);
+}
+
+/* Cabeçalho da Coluna */
+.column-header {
+  padding: 1rem 1.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.column-title-group {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.column-title-group h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.column-task-count {
+  background-color: var(--bg-dark);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.15rem 0.5rem;
+  border-radius: 12px;
+  border: 1px solid var(--border-color);
+}
+
+.column-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.badge-fixed {
+  font-size: 0.7rem;
+  background-color: rgba(148, 163, 184, 0.1);
+  color: var(--text-muted);
+  padding: 0.15rem 0.4rem;
+  border-radius: 4px;
+  border: 1px solid var(--border-color);
+}
+
+.btn-icon-action {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0.25rem 0.4rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  transition: all var(--transition-fast);
+}
+
+.btn-icon-action:hover {
+  color: var(--text-main);
+  background-color: var(--bg-card-hover);
+}
+
+/* Lista de Cards da Coluna */
+.column-tasks-list {
+  padding: 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 100px;
+}
+
+.column-tasks-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.column-tasks-list::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 3px;
+}
+
+/* Card da Tarefa (Kanban Card) */
+.task-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 0.9rem;
+  cursor: grab;
+  position: relative;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), border-color var(--transition-fast);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  user-select: none;
+}
+
+.task-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--text-muted);
+}
+
+.task-card:active {
+  cursor: grabbing;
+}
+
+.task-card.dragging {
+  opacity: 0.4;
+  transform: scale(0.98);
+  border: 2px dashed var(--primary);
+}
+
+/* REGRAS DE DESTAQUE DE PRAZO (CORES DE STATUS) */
+
+/* Tarefa Atrasada (Vencida e não concluída) */
+.task-card.status-overdue {
+  border-left: 5px solid var(--color-overdue);
+  background: linear-gradient(90deg, var(--color-overdue-bg) 0%, var(--bg-card) 20%);
+}
+
+.task-card.status-overdue .task-deadline-badge {
+  background-color: var(--color-overdue-bg);
+  color: var(--color-overdue);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+}
+
+/* Tarefa Concluída no Prazo */
+.task-card.status-ontime {
+  border-left: 5px solid var(--color-ontime);
+  background: linear-gradient(90deg, var(--color-ontime-bg) 0%, var(--bg-card) 20%);
+}
+
+.task-card.status-ontime .task-deadline-badge {
+  background-color: var(--color-ontime-bg);
+  color: var(--color-ontime);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+}
+
+/* Tarefa Concluída com Atraso */
+.task-card.status-completed-late {
+  border-left: 5px solid var(--color-warning);
+  background: linear-gradient(90deg, var(--color-warning-bg) 0%, var(--bg-card) 20%);
+}
+
+.task-card.status-completed-late .task-deadline-badge {
+  background-color: var(--color-warning-bg);
+  color: var(--color-warning);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+}
+
+/* Conteúdo do Card */
+.task-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.task-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-main);
+  line-height: 1.3;
+}
+
+.task-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  opacity: 0.7;
+  transition: opacity var(--transition-fast);
+}
+
+.task-card:hover .task-card-actions {
+  opacity: 1;
+}
+
+.task-description {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.4;
+}
+
+.task-card-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding-top: 0.4rem;
+  border-top: 1px solid var(--border-light);
+  margin-top: 0.2rem;
+}
+
+.task-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.75rem;
+}
+
+.task-date-created {
+  color: var(--text-dim);
+}
+
+.task-deadline-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.73rem;
+  font-weight: 600;
+  background-color: rgba(255, 255, 255, 0.05);
+  color: var(--text-muted);
+}
+
+.task-completed-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.73rem;
+  font-weight: 600;
+  color: var(--color-ontime);
+}
+
+/* Botão rápido para adicionar tarefa na coluna */
+.btn-add-task-col {
+  margin: 0.5rem 0.8rem 0.8rem;
+  padding: 0.6rem;
+  background: rgba(15, 23, 42, 0.4);
+  border: 1px dashed var(--border-color);
+  color: var(--text-muted);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  transition: all var(--transition-fast);
+}
+
+.btn-add-task-col:hover {
+  background: var(--primary-light);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.empty-column-msg {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: var(--text-dim);
+  font-size: 0.82rem;
+  border: 2px dashed rgba(255, 255, 255, 0.05);
+  border-radius: var(--radius-md);
+}
