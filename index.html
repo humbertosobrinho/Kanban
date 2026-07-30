@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kanban Pro - Gerenciamento de Tarefas</title>
-  <meta name="description" content="Sistema de Gerenciamento de Tarefas no estilo Kanban em HTML, CSS e JS puro.">
+  <title>KanbanFlow - Gerenciamento de Tarefas com JWT Auth</title>
+  <meta name="description" content="Sistema de Gerenciamento de Tarefas no estilo Kanban em HTML, CSS e JS puro com Autenticação JWT simulada.">
   
   <!-- Fonte Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,6 +13,7 @@
   
   <!-- Arquivos de Estilo (CSS) -->
   <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/auth.css">
   <link rel="stylesheet" href="css/kanban.css">
   <link rel="stylesheet" href="css/modal.css">
   <link rel="stylesheet" href="css/dashboard.css">
@@ -49,8 +50,17 @@
         </button>
       </nav>
 
-      <!-- Ações do Cabeçalho e Notificações -->
+      <!-- Ações do Cabeçalho e Perfil de Usuário -->
       <div class="header-right">
+        <!-- Widget do Usuário Logado -->
+        <div id="userProfileWidget" class="user-profile-widget hidden">
+          <div id="userAvatar" class="user-avatar">U</div>
+          <span id="userNameDisplay" class="user-name-display">Usuário</span>
+          <button id="btnLogout" class="btn btn-dark btn-sm" title="Sair da Conta">
+            <span>🚪 Sair</span>
+          </button>
+        </div>
+
         <!-- Sino de Notificações -->
         <div class="notification-wrapper">
           <button id="btnNotifications" class="btn-notification" title="Tarefas Atrasadas">
@@ -194,6 +204,66 @@
     </main>
   </div>
 
+  <!-- OVERLAY / MODAL DE AUTENTICAÇÃO (LOGIN E CADASTRO) -->
+  <div id="authOverlay" class="auth-overlay hidden">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="auth-brand-icon">📋</div>
+        <h2>Kanban<span>Flow</span></h2>
+        <p id="authSubtitle">Entre na sua conta para acessar seus quadros</p>
+      </div>
+
+      <!-- Abas de Alternância: Entrar vs Cadastrar -->
+      <div class="auth-tabs">
+        <button id="tabAuthLogin" class="auth-tab active">Entrar</button>
+        <button id="tabAuthRegister" class="auth-tab">Criar Conta</button>
+      </div>
+
+      <!-- Mensagem de Erro do Auth -->
+      <div id="authErrorMsg" class="auth-error-msg hidden">
+        <span>⚠️</span> <span id="authErrorText">Mensagem de erro</span>
+      </div>
+
+      <!-- FORMULÁRIO 1: LOGIN -->
+      <form id="formLogin" class="auth-form">
+        <div class="form-group">
+          <label for="loginEmail">E-mail *</label>
+          <input type="email" id="loginEmail" required placeholder="seu.email@exemplo.com">
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Senha *</label>
+          <input type="password" id="loginPassword" required placeholder="••••••••">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">
+          <span>Entrar no KanbanFlow</span>
+        </button>
+      </form>
+
+      <!-- FORMULÁRIO 2: CADASTRO -->
+      <form id="formRegister" class="auth-form hidden">
+        <div class="form-group">
+          <label for="regName">Nome Completo *</label>
+          <input type="text" id="regName" required placeholder="Ex: Maria Silva">
+        </div>
+        <div class="form-group">
+          <label for="regEmail">E-mail *</label>
+          <input type="email" id="regEmail" required placeholder="seu.email@exemplo.com">
+        </div>
+        <div class="form-group">
+          <label for="regPassword">Senha *</label>
+          <input type="password" id="regPassword" required placeholder="Mínimo 6 caracteres" minlength="6">
+        </div>
+        <div class="form-group">
+          <label for="regConfirmPassword">Confirmar Senha *</label>
+          <input type="password" id="regConfirmPassword" required placeholder="Digite novamente a senha" minlength="6">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">
+          <span>Cadastrar e Entrar</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL: NOVA / EDITAR TAREFA -->
   <div id="taskModal" class="modal-overlay hidden">
     <div class="modal-card">
@@ -319,6 +389,7 @@
   </div>
 
   <!-- Scripts JavaScript (Módulos) -->
+  <script src="js/auth.js"></script>
   <script src="js/storage.js"></script>
   <script src="js/kanban.js"></script>
   <script src="js/columns.js"></script>

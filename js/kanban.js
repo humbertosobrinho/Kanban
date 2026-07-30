@@ -5,6 +5,7 @@
 
 const KanbanModule = {
   activeKanban: null,
+  isEventsBound: false,
 
   /**
    * Inicializa o seletor de Kanbans e carrega o Kanban ativo
@@ -42,9 +43,6 @@ const KanbanModule = {
     }
   },
 
-  /**
-   * Atualiza as informações visuais da barra de ferramentas do Kanban
-   */
   updateToolbarUI(kanban) {
     document.getElementById('currentKanbanIcon').textContent = kanban.icon || '📁';
     document.getElementById('currentKanbanTitle').textContent = kanban.name;
@@ -52,10 +50,10 @@ const KanbanModule = {
     document.getElementById('currentKanbanTitle').style.paddingLeft = '0.5rem';
   },
 
-  /**
-   * Associa os eventos de clique e submissão dos modais de Kanban
-   */
   bindEvents() {
+    if (this.isEventsBound) return;
+    this.isEventsBound = true;
+
     const selectEl = document.getElementById('kanbanSelect');
     selectEl.addEventListener('change', async (e) => {
       const selectedId = e.target.value;
@@ -65,19 +63,16 @@ const KanbanModule = {
       if (window.NotificationsModule) NotificationsModule.updateBadge();
     });
 
-    // Abrir Modal de Novo Kanban
     document.getElementById('btnNewKanban').addEventListener('click', () => {
       this.openKanbanModal();
     });
 
-    // Abrir Modal para Editar Kanban Atual
     document.getElementById('btnEditKanban').addEventListener('click', () => {
       if (this.activeKanban) {
         this.openKanbanModal(this.activeKanban);
       }
     });
 
-    // Excluir Kanban Atual
     document.getElementById('btnDeleteKanban').addEventListener('click', () => {
       if (!this.activeKanban) return;
 
@@ -97,7 +92,6 @@ const KanbanModule = {
       );
     });
 
-    // Submissão do Formulário de Kanban
     document.getElementById('kanbanForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const id = document.getElementById('kanbanId').value;
@@ -117,9 +111,6 @@ const KanbanModule = {
     });
   },
 
-  /**
-   * Abre o modal preenchido para inclusão ou edição
-   */
   openKanbanModal(kanban = null) {
     const modal = document.getElementById('kanbanModal');
     const titleEl = document.getElementById('kanbanModalTitle');

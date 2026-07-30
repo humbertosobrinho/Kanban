@@ -1,89 +1,81 @@
 /**
  * js/storage.js - Módulo de Persistência de Dados
  * Simula um banco de dados local com estrutura JSON e métodos assíncronos (Promises).
- * Preparado para fácil migração para uma API REST / Backend no futuro.
+ * Suporta isolamento multi-usuário via campo ownerId vinculado ao token JWT.
  */
 
 const STORAGE_KEY = 'kanban_app_data_v1';
 
 // Estrutura de dados padrão de demonstração (Seed Data)
-const DEFAULT_DATA = {
-  activeKanbanId: 'k1',
+const createDefaultSeedData = (ownerId = 'usr_default') => ({
+  activeKanbanId: `k1_${ownerId}`,
   kanbans: [
-    { id: 'k1', name: '🚀 Projeto Web App', icon: '🚀', color: '#6366f1' },
-    { id: 'k2', name: '📚 Estudos e Cursos', icon: '📚', color: '#10b981' }
+    { id: `k1_${ownerId}`, ownerId: ownerId, name: '🚀 Projeto Web App', icon: '🚀', color: '#6366f1' },
+    { id: `k2_${ownerId}`, ownerId: ownerId, name: '📚 Estudos e Cursos', icon: '📚', color: '#10b981' }
   ],
   columns: [
-    // Colunas do Kanban k1
-    { id: 'col_1_k1', kanbanId: 'k1', title: 'A Fazer', isFixed: true, order: 0 },
-    { id: 'col_2_k1', kanbanId: 'k1', title: 'Fazendo', isFixed: true, order: 1 },
-    { id: 'col_3_k1', kanbanId: 'k1', title: 'Em Revisão', isFixed: false, order: 2 },
-    { id: 'col_4_k1', kanbanId: 'k1', title: 'Feitas', isFixed: true, order: 3 },
+    { id: `col_1_k1_${ownerId}`, kanbanId: `k1_${ownerId}`, title: 'A Fazer', isFixed: true, order: 0 },
+    { id: `col_2_k1_${ownerId}`, kanbanId: `k1_${ownerId}`, title: 'Fazendo', isFixed: true, order: 1 },
+    { id: `col_3_k1_${ownerId}`, kanbanId: `k1_${ownerId}`, title: 'Em Revisão', isFixed: false, order: 2 },
+    { id: `col_4_k1_${ownerId}`, kanbanId: `k1_${ownerId}`, title: 'Feitas', isFixed: true, order: 3 },
     
-    // Colunas do Kanban k2
-    { id: 'col_1_k2', kanbanId: 'k2', title: 'A Fazer', isFixed: true, order: 0 },
-    { id: 'col_2_k2', kanbanId: 'k2', title: 'Fazendo', isFixed: true, order: 1 },
-    { id: 'col_3_k2', kanbanId: 'k2', title: 'Feitas', isFixed: true, order: 2 }
+    { id: `col_1_k2_${ownerId}`, kanbanId: `k2_${ownerId}`, title: 'A Fazer', isFixed: true, order: 0 },
+    { id: `col_2_k2_${ownerId}`, kanbanId: `k2_${ownerId}`, title: 'Fazendo', isFixed: true, order: 1 },
+    { id: `col_3_k2_${ownerId}`, kanbanId: `k2_${ownerId}`, title: 'Feitas', isFixed: true, order: 2 }
   ],
   tasks: [
     {
-      id: 'task_1',
-      kanbanId: 'k1',
-      columnId: 'col_1_k1',
+      id: `task_1_${ownerId}`,
+      kanbanId: `k1_${ownerId}`,
+      columnId: `col_1_k1_${ownerId}`,
       title: 'Desenvolver protótipo das telas',
       description: 'Criar wireframes e design no Figma para o novo módulo.',
-      dueDate: new Date(Date.now() - 86400000 * 2).toISOString(), // Atrasada há 2 dias
+      dueDate: new Date(Date.now() - 86400000 * 2).toISOString(),
       createdAt: new Date(Date.now() - 86400000 * 5).toISOString(),
       completedAt: null
     },
     {
-      id: 'task_2',
-      kanbanId: 'k1',
-      columnId: 'col_2_k1',
+      id: `task_2_${ownerId}`,
+      kanbanId: `k1_${ownerId}`,
+      columnId: `col_2_k1_${ownerId}`,
       title: 'Implementar modulo de Drag and Drop',
       description: 'Adicionar escutadores nativos de evento dragover e drop em JS.',
-      dueDate: new Date(Date.now() + 86400000 * 3).toISOString(), // Vence em 3 dias
+      dueDate: new Date(Date.now() + 86400000 * 3).toISOString(),
       createdAt: new Date(Date.now() - 86400000 * 2).toISOString(),
       completedAt: null
     },
     {
-      id: 'task_3',
-      kanbanId: 'k1',
-      columnId: 'col_4_k1',
+      id: `task_3_${ownerId}`,
+      kanbanId: `k1_${ownerId}`,
+      columnId: `col_4_k1_${ownerId}`,
       title: 'Estruturação do Banco em JSON',
       description: 'Definir schemas e relacionamentos entre kanbans, colunas e tarefas.',
       dueDate: new Date(Date.now() - 86400000 * 1).toISOString(),
       createdAt: new Date(Date.now() - 86400000 * 4).toISOString(),
-      completedAt: new Date(Date.now() - 86400000 * 2).toISOString() // Concluída no prazo
-    },
-    {
-      id: 'task_4',
-      kanbanId: 'k2',
-      columnId: 'col_1_k2',
-      title: 'Estudar Algoritmos de Ordenação',
-      description: 'Revisar QuickSort, MergeSort e complexidade Big-O.',
-      dueDate: new Date(Date.now() - 86400000 * 3).toISOString(), // Atrasada
-      createdAt: new Date(Date.now() - 86400000 * 6).toISOString(),
-      completedAt: null
+      completedAt: new Date(Date.now() - 86400000 * 2).toISOString()
     }
   ]
-};
+});
 
 const StorageService = {
   /**
-   * Obtém todo o objeto de dados do LocalStorage (ou carrega os dados padrão)
+   * Obtém todo o objeto de dados do LocalStorage (ou inicializa se vazio)
    */
   async loadAll() {
     try {
       const rawData = localStorage.getItem(STORAGE_KEY);
       if (!rawData) {
-        await this.saveAll(DEFAULT_DATA);
-        return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        const currentUser = AuthModule.getCurrentUser();
+        const ownerId = currentUser ? currentUser.id : 'usr_default';
+        const seedData = createDefaultSeedData(ownerId);
+        await this.saveAll(seedData);
+        return JSON.parse(JSON.stringify(seedData));
       }
       return JSON.parse(rawData);
     } catch (error) {
       console.error('Erro ao carregar dados do localStorage:', error);
-      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+      const seedData = createDefaultSeedData('usr_default');
+      return JSON.parse(JSON.stringify(seedData));
     }
   },
 
@@ -101,11 +93,15 @@ const StorageService = {
   },
 
   /**
-   * Obtém o ID do Kanban atualmente selecionado
+   * Obtém o ID do Kanban atualmente selecionado para o usuário logado
    */
   async getActiveKanbanId() {
+    const userKanbans = await this.getKanbans();
+    if (userKanbans.length === 0) return null;
+
     const data = await this.loadAll();
-    return data.activeKanbanId || (data.kanbans[0] ? data.kanbans[0].id : null);
+    const active = userKanbans.find(k => k.id === data.activeKanbanId);
+    return active ? active.id : userKanbans[0].id;
   },
 
   /**
@@ -118,30 +114,50 @@ const StorageService = {
   },
 
   /**
-   * Lista todos os Kanbans registrados
+   * Lista apenas os Kanbans pertencentes ao usuário logado (ownerId)
    */
   async getKanbans() {
     const data = await this.loadAll();
-    return data.kanbans || [];
+    const currentUser = AuthModule.getCurrentUser();
+    if (!currentUser) return [];
+
+    let userKanbans = (data.kanbans || []).filter(k => k.ownerId === currentUser.id);
+
+    // Se o usuário ainda não possui nenhum Kanban (ex: conta nova recém criada), gera os Kanbans padrão iniciais
+    if (userKanbans.length === 0) {
+      const newSeed = createDefaultSeedData(currentUser.id);
+      data.kanbans.push(...newSeed.kanbans);
+      data.columns.push(...newSeed.columns);
+      data.tasks.push(...newSeed.tasks);
+      data.activeKanbanId = newSeed.activeKanbanId;
+      await this.saveAll(data);
+      userKanbans = newSeed.kanbans;
+    }
+
+    return userKanbans;
   },
 
   /**
-   * Adiciona ou atualiza um Kanban
+   * Adiciona ou atualiza um Kanban vinculado ao ownerId do usuário atual
    */
   async saveKanban(kanban) {
     const data = await this.loadAll();
+    const currentUser = AuthModule.getCurrentUser();
+    if (!currentUser) throw new Error('Sessão expirada. Faça login novamente.');
+
     if (!kanban.id) {
       kanban.id = 'k_' + Date.now();
+      kanban.ownerId = currentUser.id;
       data.kanbans.push(kanban);
       
-      // Cria automaticamente as 3 colunas fixas para o novo Kanban
+      // Cria as 3 colunas fixas para o novo Kanban
       data.columns.push(
         { id: `col_1_${kanban.id}`, kanbanId: kanban.id, title: 'A Fazer', isFixed: true, order: 0 },
         { id: `col_2_${kanban.id}`, kanbanId: kanban.id, title: 'Fazendo', isFixed: true, order: 1 },
         { id: `col_3_${kanban.id}`, kanbanId: kanban.id, title: 'Feitas', isFixed: true, order: 2 }
       );
     } else {
-      const index = data.kanbans.findIndex(k => k.id === kanban.id);
+      const index = data.kanbans.findIndex(k => k.id === kanban.id && k.ownerId === currentUser.id);
       if (index !== -1) {
         data.kanbans[index] = { ...data.kanbans[index], ...kanban };
       }
@@ -151,12 +167,15 @@ const StorageService = {
   },
 
   /**
-   * Exclui um Kanban e todas as suas colunas e tarefas
+   * Exclui um Kanban e todas as suas colunas e tarefas do usuário
    */
   async deleteKanban(kanbanId) {
     const data = await this.loadAll();
-    // Impede a exclusão se for o único Kanban restante
-    if (data.kanbans.length <= 1) {
+    const currentUser = AuthModule.getCurrentUser();
+    if (!currentUser) throw new Error('Sessão expirada.');
+
+    const userKanbans = data.kanbans.filter(k => k.ownerId === currentUser.id);
+    if (userKanbans.length <= 1) {
       throw new Error('Você deve manter ao menos um Kanban ativo.');
     }
 
@@ -164,9 +183,8 @@ const StorageService = {
     data.columns = data.columns.filter(c => c.kanbanId !== kanbanId);
     data.tasks = data.tasks.filter(t => t.kanbanId !== kanbanId);
 
-    if (data.activeKanbanId === kanbanId) {
-      data.activeKanbanId = data.kanbans[0].id;
-    }
+    const remainingUserKanbans = data.kanbans.filter(k => k.ownerId === currentUser.id);
+    data.activeKanbanId = remainingUserKanbans[0] ? remainingUserKanbans[0].id : null;
 
     await this.saveAll(data);
     return data.activeKanbanId;
@@ -196,7 +214,6 @@ const StorageService = {
     } else {
       const index = data.columns.findIndex(c => c.id === column.id);
       if (index !== -1) {
-        // Impede alterar status de coluna fixa
         data.columns[index].title = column.title;
       }
     }
@@ -216,10 +233,8 @@ const StorageService = {
       throw new Error('As colunas fixas ("A Fazer", "Fazendo" e "Feitas") não podem ser removidas.');
     }
 
-    // Encontra a coluna principal "A Fazer" do mesmo kanban
     const defaultCol = data.columns.find(c => c.kanbanId === targetCol.kanbanId && c.isFixed && c.order === 0);
 
-    // Mover tarefas da coluna excluída para a primeira coluna fixa
     data.tasks.forEach(t => {
       if (t.columnId === columnId) {
         t.columnId = defaultCol ? defaultCol.id : data.columns.find(c => c.kanbanId === targetCol.kanbanId).id;
@@ -231,14 +246,17 @@ const StorageService = {
   },
 
   /**
-   * Retorna todas as tarefas de um Kanban específico (ou todas do sistema)
+   * Retorna todas as tarefas de um Kanban específico (ou de todos os Kanbans pertencentes ao usuário logado)
    */
   async getTasks(kanbanId = null) {
     const data = await this.loadAll();
+    const userKanbans = await this.getKanbans();
+    const userKanbanIds = userKanbans.map(k => k.id);
+
     if (kanbanId) {
-      return data.tasks.filter(t => t.kanbanId === kanbanId);
+      return data.tasks.filter(t => t.kanbanId === kanbanId && userKanbanIds.includes(t.kanbanId));
     }
-    return data.tasks;
+    return data.tasks.filter(t => userKanbanIds.includes(t.kanbanId));
   },
 
   /**

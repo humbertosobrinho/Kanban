@@ -4,20 +4,18 @@
  */
 
 const NotificationsModule = {
+  isEventsBound: false,
+
   init() {
     this.bindEvents();
     this.updateBadge();
   },
 
-  /**
-   * Atualiza a contagem no badge vermelho do sino de notificações
-   */
   async updateBadge() {
     const allTasks = await StorageService.getTasks();
     const allKanbans = await StorageService.getKanbans();
     const now = new Date();
 
-    // Filtra apenas tarefas pendentes que ultrapassaram o prazo
     const overdueTasks = allTasks.filter(t => {
       const isCompleted = Boolean(t.completedAt);
       const isOverdue = new Date(t.dueDate) < now;
@@ -39,9 +37,6 @@ const NotificationsModule = {
     this.renderNotificationList(overdueTasks, allKanbans);
   },
 
-  /**
-   * Renderiza os itens na caixa suspensa de notificações
-   */
   renderNotificationList(overdueTasks, kanbans) {
     const listEl = document.getElementById('notificationList');
     listEl.innerHTML = '';
@@ -87,7 +82,6 @@ const NotificationsModule = {
       itemDiv.appendChild(dueSpan);
       itemDiv.appendChild(actionSpan);
 
-      // Ao clicar na notificação, abre o Kanban correspondente e destaca o card
       itemDiv.onclick = async () => {
         this.toggleDropdown(false);
         await this.jumpToTask(t.kanbanId, t.id);
@@ -97,14 +91,9 @@ const NotificationsModule = {
     });
   },
 
-  /**
-   * Navega para o Kanban da tarefa e aplica animação de destaque no card
-   */
   async jumpToTask(kanbanId, taskId) {
-    // 1. Muda para a aba Kanban se estiver no Dashboard
     AppModule.switchTab('kanban');
 
-    // 2. Alterna o Kanban ativo se necessário
     const currentActive = await StorageService.getActiveKanbanId();
     if (currentActive !== kanbanId) {
       await StorageService.setActiveKanbanId(kanbanId);
@@ -112,7 +101,6 @@ const NotificationsModule = {
       await ColumnsModule.render();
     }
 
-    // 3. Aguarda a renderização do DOM e rola até o card
     setTimeout(() => {
       const cardEl = document.getElementById(`task-card-${taskId}`);
       if (cardEl) {
@@ -129,6 +117,9 @@ const NotificationsModule = {
   },
 
   bindEvents() {
+    if (this.isEventsBound) return;
+    this.isEventsBound = true;
+
     const btnNotif = document.getElementById('btnNotifications');
     const dropdown = document.getElementById('notificationDropdown');
 
@@ -138,7 +129,6 @@ const NotificationsModule = {
       this.toggleDropdown(isHidden);
     });
 
-    // Oculta dropdown se clicar fora
     document.addEventListener('click', (e) => {
       if (!btnNotif.contains(e.target) && !dropdown.contains(e.target)) {
         this.toggleDropdown(false);

@@ -4,6 +4,8 @@
  */
 
 const TasksModule = {
+  isEventsBound: false,
+
   /**
    * Constrói e retorna o elemento DOM do card da tarefa
    */
@@ -103,9 +105,6 @@ const TasksModule = {
 
   /**
    * Avalia a regra de prazo e retorna a classe CSS e texto do badge
-   * 1. Tarefa Atrasada (vencida e não concluída): Destaque Vermelho
-   * 2. Tarefa Concluída no Prazo: Destaque Verde
-   * 3. Tarefa Concluída Atrasada: Destaque Laranja/Amarelo
    */
   getTaskDeadlineStatus(task) {
     const now = new Date();
@@ -173,7 +172,6 @@ const TasksModule = {
       document.getElementById('taskTitle').value = task.title;
       document.getElementById('taskDescription').value = task.description || '';
       
-      // Formata data ISO para datetime-local input
       if (task.dueDate) {
         document.getElementById('taskDueDate').value = this.toDatetimeLocalString(new Date(task.dueDate));
       }
@@ -183,7 +181,6 @@ const TasksModule = {
       modalTitle.textContent = 'Nova Tarefa';
       document.getElementById('taskId').value = '';
       
-      // Prazo padrão: amanhã no mesmo horário
       const tomorrow = new Date(Date.now() + 86400000);
       document.getElementById('taskDueDate').value = this.toDatetimeLocalString(tomorrow);
 
@@ -196,9 +193,12 @@ const TasksModule = {
   },
 
   /**
-   * Associa o submit do formulário de tarefas
+   * Associa o submit do formulário de tarefas (Garantido para rodar apenas 1 vez)
    */
   bindEvents() {
+    if (this.isEventsBound) return;
+    this.isEventsBound = true;
+
     document.getElementById('btnNewTask').addEventListener('click', () => {
       this.openTaskModal();
     });
@@ -217,7 +217,6 @@ const TasksModule = {
       const columns = await StorageService.getColumns(activeKanbanId);
       const targetColumn = columns.find(c => c.id === columnId);
       
-      // Verifica se é a coluna "Feitas"
       const isFeitas = targetColumn && targetColumn.title.toLowerCase().includes('feita');
 
       let taskData = {
@@ -230,7 +229,6 @@ const TasksModule = {
       };
 
       if (id) {
-        // Se editando tarefa existente, recupera os dados anteriores
         const existingTasks = await StorageService.getTasks(activeKanbanId);
         const prev = existingTasks.find(t => t.id === id);
         if (prev) {
@@ -239,7 +237,6 @@ const TasksModule = {
         }
       }
 
-      // Atualização automática da data de conclusão ao mover para Feitas
       if (isFeitas && !taskData.completedAt) {
         taskData.completedAt = new Date().toISOString();
       } else if (!isFeitas) {
@@ -254,9 +251,6 @@ const TasksModule = {
     });
   },
 
-  /**
-   * Confirma e exclui uma tarefa
-   */
   deleteTask(task) {
     AppModule.showConfirmModal(
       'Excluir Tarefa',
@@ -269,9 +263,6 @@ const TasksModule = {
     );
   },
 
-  /**
-   * Utilitário para formatar a data/hora para o campo input datetime-local
-   */
   toDatetimeLocalString(date) {
     const pad = (n) => (n < 10 ? '0' + n : n);
     const YYYY = date.getFullYear();
